@@ -66,7 +66,16 @@ export async function launchBrowserSession(
 
   const launchOptions: LaunchOptions = {
     headless: Boolean(projectUse.headless),
-    args: details.launchArgs
+    args: details.launchArgs,
+    env: {
+      ...process.env,
+      ...(details.browserName === 'firefox' && process.platform === 'darwin'
+        ? {
+            MOZ_APP_DATA: mkdtempSync(join(tmpdir(), 'pw-firefox-app-data-')),
+            MOZ_LOCAL_APP_DATA: mkdtempSync(join(tmpdir(), 'pw-firefox-local-app-data-'))
+          }
+        : {})
+    }
   };
 
   if (details.browserName === 'chromium') {
